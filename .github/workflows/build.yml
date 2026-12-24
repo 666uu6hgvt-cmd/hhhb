@@ -1,18 +1,17 @@
 
-name: JAFAR AI Android APK
+name: JAFAR AI APK Builder
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -21,18 +20,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+      - name: Extract Project
+        run: |
+          unzip -o JafarAI_GitHub_Build.zip -d extracted
+          ls -la extracted
+          find extracted -name gradlew -o -name build.gradle
 
       - name: Build APK
         run: |
-          cd JafarAI_Android
+          cd extracted/JafarAI_Android
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: JAFAR-AI-APK
-          path: JafarAI_Android/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/JafarAI_Android/app/build/outputs/apk/debug/app-debug.apk
